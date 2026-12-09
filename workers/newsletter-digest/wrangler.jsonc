@@ -1,0 +1,9 @@
+{
+  "name": "doqhtml-newsletter-digest",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-02-21",
+  // 15:00 UTC, once a day. Cloudflare Pages cannot run this cron itself.
+  "triggers": {
+    "crons": ["0 15 * * *"]
+  }
+}

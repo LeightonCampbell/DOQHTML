@@ -12,7 +12,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SITE = 'https://www.dealsofquality.com';
 
 /** Utility/post-conversion pages to exclude from the sitemap */
-const SITEMAP_EXCLUDE = ['/success/', '/quote-received/', '/booking-confirmed/', '/tracker/'];
+const SITEMAP_EXCLUDE = ['/success/', '/quote-received/', '/booking-confirmed/', '/tracker/', '/newsletter/confirm/', '/newsletter/unsubscribe/'];
 
 /** Build custom sitemap URLs for SSR/dynamic routes (blog articles + TV mounting city pages). */
 function getCustomSitemapPages() {

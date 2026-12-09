@@ -50,6 +50,25 @@ If `RESEND_API_KEY`, `RESEND_FROM`, or `NOTIFY_EMAIL_TO` is missing, or the emai
 
 `NOTIFY_DRY_RUN=1` skips both sends. Use it only for local checks.
 
+## Newsletter
+
+The signup form on the homepage, contact page, and FAQs posts to `POST /api/newsletter/`. It checks Cloudflare Turnstile and a honeypot, then stores the address in the Resend audience as pending (`unsubscribed=true`) and emails a 48-hour confirmation link. It does not send a Telegram message and it does not email `NOTIFY_EMAIL_TO`. Quotes, pro applications, and contact messages still do both.
+
+| Name | Public or secret | Where |
+| --- | --- | --- |
+| `TURNSTILE_SITE_KEY` | Public | Pages env. Empty falls back to Cloudflare's always-pass test site key |
+| `TURNSTILE_SECRET_KEY` | Secret | Pages env. Empty falls back to the matching test secret |
+| `RESEND_AUDIENCE_ID` | Secret | Pages env, and the digest Worker |
+| `NEWSLETTER_SIGNING_SECRET` | Secret | Pages env only |
+| `RESEND_API_KEY` | Secret | Must be a full-access key. A sending-only key can send the confirmation email but cannot create or update contacts |
+| `RESEND_FROM` | Config | Verified sender used for the confirmation email |
+| `TELEGRAM_BOT_TOKEN` | Secret | Digest Worker only, for the daily count |
+| `TELEGRAM_CHAT_ID` | Config | Digest Worker only |
+
+Cloudflare Pages cannot run a cron. The daily count is a companion Worker in `workers/newsletter-digest`. From that folder, set `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID` with `npx wrangler secret put`, then `npx wrangler deploy`. The cron is `0 15 * * *` (15:00 UTC). The message counts contacts created in the last 24 hours: pending if still unsubscribed, confirmed if subscribed. It does not list email addresses.
+
+Confirm links open `/newsletter/confirm/`. Unsubscribe links open `/newsletter/unsubscribe/`. An already confirmed address gets "You're already subscribed." Expired or invalid links explain how to sign up again.
+
 ## Commands
 
 | Command        | Action           |

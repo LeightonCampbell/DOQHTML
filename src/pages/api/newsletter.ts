@@ -5,5 +5,5 @@ import { handleSubmission, methodNotAllowed } from '../../lib/submissions';
 
 export const GET: APIRoute = () => methodNotAllowed();
 
-export const POST: APIRoute = ({ request, locals }) =>
-  handleSubmission('newsletter', request, locals);
+export const POST: APIRoute = ({ request, locals, clientAddress }) =>
+  handleSubmission('newsletter', request, locals, clientAddress);
