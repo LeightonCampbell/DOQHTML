@@ -1,0 +1,52 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { confirmFromUrl } from '../../lib/newsletter';
+
+const page = await confirmFromUrl(Astro.url, Astro.locals);
+const copy = {
+  confirmed: {
+    title: 'You are confirmed',
+    body: 'Thanks. Your email is on the DoQuality list, and we will send occasional tips from here.',
+  },
+  already: {
+    title: "You're already subscribed",
+    body: 'This email is already confirmed. Nothing else is needed.',
+  },
+  expired: {
+    title: 'That link has expired',
+    body: 'Confirmation links last 48 hours. Sign up again and we will send a fresh one.',
+  },
+  invalid: {
+    title: 'That link does not work',
+    body: 'The confirmation link is incomplete or has already been used. Sign up again from the homepage.',
+  },
+  error: {
+    title: 'We could not confirm that just now',
+    body: 'Please try the link again in a few minutes, or sign up from the homepage.',
+  },
+} as const;
+const view = page.view === 'unsubscribed' ? 'error' : page.view;
+const message = copy[view];
+---
+
+<BaseLayout
+  title={`${message.title} | DoQuality`}
+  description="Confirm a DoQuality newsletter subscription."
+  canonical="https://www.dealsofquality.com/newsletter/confirm/"
+  noindex={true}
+>
+  <section class="pt-28 pb-20">
+    <div class="container-max px-4">
+      <div class="max-w-xl mx-auto text-center">
+        <p class="text-sm font-semibold tracking-wide text-primary mb-3">DoQuality</p>
+        <h1 class="font-display text-4xl font-bold text-foreground mb-4">{message.title}</h1>
+        <p class="text-lg text-muted-foreground mb-8">{message.body}</p>
+        <a href="/#newsletter" class="inline-flex items-center justify-center rounded-xl h-12 px-8 text-base font-semibold bg-primary !text-white hover:bg-primary/90">
+          {view === 'confirmed' || view === 'already' ? 'Back to the homepage' : 'Sign up again'}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

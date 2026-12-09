@@ -4,6 +4,7 @@ import {
   homeownerConfirmation,
   proApplicationConfirmation,
 } from '../data/marketplace';
+import { handleNewsletterSignup } from './newsletter';
 import { isDryRun, missingResendNames, readNotifyEnv, sendTelegram } from './notify';
 
 export type SubmissionKind = 'project' | 'pro' | 'contact' | 'newsletter';
@@ -259,28 +260,6 @@ function prepare(kind: SubmissionKind, fields: Fields): { ok: true; prepared: Pr
     };
   }
 
-  if (kind === 'newsletter') {
-    const email = clean(fields.email, 160).toLowerCase();
-    const lines = [
-      ['Email', email],
-      ['Page', pageValue(fields)],
-      ...extraFieldLines(fields),
-    ] as const;
-    const described = describe('newsletter', lines);
-    return {
-      ok: true,
-      prepared: {
-        subject: 'New newsletter signup',
-        ownerHtml: `<h1>New newsletter signup</h1>${described.ownerHtml}`,
-        visitorEmail: email,
-        visitorSubject: 'You are subscribed — Deals of Quality',
-        visitorHtml: `<p>Thanks for subscribing. We'll send occasional tips to this address.</p>`,
-        notifyTitle: 'New newsletter signup',
-        notifyBody: described.notifyBody,
-      },
-    };
-  }
-
   const nameError = requireText(fields, 'name', 'your name');
   if (nameError) return { ok: false, error: nameError };
   const message = clean(fields.message, 4000);
@@ -353,7 +332,12 @@ export async function handleSubmission(
   kind: SubmissionKind,
   request: Request,
   locals: { runtime?: { env?: Record<string, string> } } | undefined,
+  clientAddress?: string,
 ): Promise<Response> {
+  if (kind === 'newsletter') {
+    return handleNewsletterSignup(request, locals, clientAddress);
+  }
+
   let fields: Fields;
   try {
     fields = await readFields(request);
